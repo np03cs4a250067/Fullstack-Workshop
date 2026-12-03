@@ -1,3 +1,42 @@
+<?php
+	require_once 'functions.php';
+	require_once 'functions.php'; 
+
+	$featuredCourses = [
+		[
+			"title" => "Mathematics and AI learning",
+			"description" => "12 weeks of notes, videos and quizzes, ending with a full mock paper.",
+			"image" => "Images&Videos/maths.png",
+			"alt" => "Illustration for the Mathematics and AI learning course",
+			"category" => ["Level" => "Intermediate", "Length" => 12, "Subject" => "Mathematics"]
+		],
+		[
+			"title" => "Object-Oriented Programming",
+			"description" => "Coding, Diagrams and exam type questions for your next mock paper.",
+			"image" => "Images&Videos/oop.png",
+			"alt" => "Diagram illustrating object-oriented programming classes",
+			"category" => ["Level" => "Intermediate", "Length" => 10, "Subject" => "Computing"]
+		],
+		[
+			"title" => "Python for beginners",
+			"description" => "12 lessons with exercises and full solutions.",
+			"image" => "Images&Videos/python.jpg",
+			"alt" => "Python programming language artwork",
+			"category" => ["Level" => "Beginner", "Length" => 6, "Subject" => "Computing"]
+		],
+		[
+			"title" => "Report making",
+			"description" => "Plans, objectives and marking notes you can apply to your personality.",
+			"image" => "Images&Videos/report.png",
+			"alt" => "Report document with headings and a pencil",
+			"category" => ["Level" => "Beginner", "Length" => 4, "Subject" => "Study skills"]
+		]
+	];
+
+	$beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+	$courseSummaries = getCourseSummaries($featuredCourses);
+	$totalWeeks = getTotalWeeks($featuredCourses);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +57,7 @@
 				<li><a href="#home">Home</a></li>
 				<li><a href="#about">About</a></li>
 				<li><a href="#courses">Courses</a></li>
-				<li><a href="#media">Watch & Listen</a></li>
+				<li><a href="#media">Watch &amp; Listen</a></li>
 				<li><a href="#materials">Materials</a></li>
 			</ul>
 			<div class="identification">
@@ -46,31 +85,48 @@
 	<section class="courses" id="courses">
 		<h2 class="section-title">Popular courses</h2>
 		<div class="course-list">
+			<?php foreach ($featuredCourses as $course): ?>
 			<article class="course">
-				<img src="Images&Videos/maths.png" alt="">
-				<h3>Mathematics and AI learning</h3>
-				<p>12 weeks of notes, videos and quizzes, ending with a full mock paper.</p>
+				<img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
+				<h3><?= htmlspecialchars($course["title"]) ?></h3>
+				<p><?= htmlspecialchars($course["description"]) ?></p>
+				<div class="meta">
+					<span><?= htmlspecialchars($course["category"]["Level"]) ?></span>
+					<span><?= formatDuration($course["category"]["Length"]) ?></span>
+				</div>
 				<a href="#courses">View course</a>
 			</article>
-			<article class="course">
-				<img src="Images&Videos/oop.png" alt="">
-				<h3>Object-Oriented Programming</h3>
-				<p>Coding, Diagrams and exam type questions for your next mock paper.</p>
-				<a href="#courses">View course</a>
-			</article>
-			<article class="course">
-				<img src="Images&Videos/python.jpg" alt="">
-				<h3>Python for beginners</h3>
-				<p>12 lessons with exercises and full solutions.</p>
-				<a href="#courses">View course</a>
-			</article>
-			<article class="course">
-				<img src="Images&Videos/report.png" alt="">
-				<h3>Report making</h3>
-				<p>Plans, objectives and marking notes you can apply to your personality.</p>
-				<a href="#courses">View course</a>
-			</article>
+			<?php endforeach; ?>
 		</div>
+	</section>
+
+	<section class="courses" id="beginner">
+		<h2 class="section-title">Beginner courses</h2>
+		<p class="section-text">New to the subject? These courses need no background knowledge.</p>
+		<div class="course-list">
+			<?php foreach ($beginnerCourses as $course): ?>
+			<article class="course">
+				<img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
+				<h3><?= htmlspecialchars($course["title"]) ?></h3>
+				<p><?= htmlspecialchars($course["description"]) ?></p>
+				<div class="meta">
+					<span><?= htmlspecialchars($course["category"]["Level"]) ?></span>
+					<span><?= formatDuration($course["category"]["Length"]) ?></span>
+				</div>
+				<a href="#beginner">View course</a>
+			</article>
+			<?php endforeach; ?>
+		</div>
+	</section>
+
+	<section class="glance" id="glance">
+		<h2 class="section-title">Courses at a glance</h2>
+		<ul class="glance-list">
+			<?php foreach ($courseSummaries as $summary): ?>
+			<li><?= htmlspecialchars($summary) ?></li>
+			<?php endforeach; ?>
+		</ul>
+		<p class="total">Total study time: <?= $totalWeeks ?> weeks</p>
 	</section>
 
 	<section class="media" id="media">
