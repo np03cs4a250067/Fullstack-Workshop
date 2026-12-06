@@ -1,6 +1,6 @@
 <?php
 	require_once 'functions.php';
-	require_once 'functions.php'; 
+	require_once 'functions.php'; // Test: loading it a second time causes no error
 
 	$featuredCourses = [
 		[
@@ -44,12 +44,12 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Home - PathFinder</title>
 	<link rel="stylesheet" type="text/css" href="wark.css">
-	<link rel="icon" href="Images&Videos/logo.png" type="image/png" sizes="16x16">
+	<link rel="icon" href="Images&amp;Videos/logo.png" type="image/png" sizes="16x16">
 </head>
 <body>
 	<header>
 		<nav class="nav-bar">
-			<a href="#home"><img src="Images&Videos/logo.png" alt="Path-Finder logo"></a>
+			<a href="#home"><img src="Images&amp;Videos/logo.png" alt="Path-Finder logo"></a>
 			<div class="h1-div">
 				<a href="#home"><h1>Path-Finder</h1></a>
 			</div>
@@ -72,7 +72,7 @@
 				<a class="start" href="#courses">Start learning</a>
 			</div>
 			<div class="hero-logo">
-				<img src="Images&Videos/logo.png" alt="Path-Finder logo">
+				<img src="Images&amp;Videos/logo.png" alt="Path-Finder logo">
 			</div>
 		</section>
 	</header>
@@ -135,14 +135,14 @@
 		<div class="media-grid">
 			<figure class="lesson">
 				<video controls preload="metadata" width="640" height="360">
-					<source src="Images&Videos/plotting-parabola.mp4" type="video/mp4">
+					<source src="Images&amp;Videos/plotting-parabola.mp4" type="video/mp4">
 				</video>
 				<figcaption>Video lesson from the Mathematics course: plotting y = x² one point at a time.</figcaption>
 			</figure>
 			<figure class="lesson">
 				<h3>Study focus music</h3>
 				<audio controls preload="metadata">
-					<source src="Images&Videos/study-focus.mp3" type="audio/mpeg">
+					<source src="Images&amp;Videos/study-focus.mp3" type="audio/mpeg">
 				</audio>
 				<figcaption>Calm background music for a study session (24 seconds, sample).</figcaption>
 			</figure>
