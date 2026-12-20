@@ -1,132 +1,98 @@
 <?php
-	require_once 'functions.php';
-	require_once 'functions.php'; // Test: loading it a second time causes no error
+require __DIR__ . '/connect.php';
+require __DIR__ . '/functions.php';
 
-	$featuredCourses = [
-		[
-			"title" => "Mathematics and AI learning",
-			"description" => "12 weeks of notes, videos and quizzes, ending with a full mock paper.",
-			"image" => "Images&Videos/maths.png",
-			"alt" => "Illustration for the Mathematics and AI learning course",
-			"category" => ["Level" => "Intermediate", "Length" => 12, "Subject" => "Mathematics"]
-		],
-		[
-			"title" => "Object-Oriented Programming",
-			"description" => "Coding, Diagrams and exam type questions for your next mock paper.",
-			"image" => "Images&Videos/oop.png",
-			"alt" => "Diagram illustrating object-oriented programming classes",
-			"category" => ["Level" => "Intermediate", "Length" => 10, "Subject" => "Computing"]
-		],
-		[
-			"title" => "Python for beginners",
-			"description" => "12 lessons with exercises and full solutions.",
-			"image" => "Images&Videos/python.jpg",
-			"alt" => "Python programming language artwork",
-			"category" => ["Level" => "Beginner", "Length" => 6, "Subject" => "Computing"]
-		],
-		[
-			"title" => "Report making",
-			"description" => "Plans, objectives and marking notes you can apply to your personality.",
-			"image" => "Images&Videos/report.png",
-			"alt" => "Report document with headings and a pencil",
-			"category" => ["Level" => "Beginner", "Length" => 4, "Subject" => "Study skills"]
-		]
-	];
+$search = trim($_GET['q'] ?? '');
+$courseId = filter_var($_GET['course'] ?? '', FILTER_VALIDATE_INT);
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 8;
 
-	$beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
-	$courseSummaries = getCourseSummaries($featuredCourses);
-	$totalWeeks = getTotalWeeks($featuredCourses);
+$where = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = 'r.Title LIKE :search';
+    $params['search'] = '%' . $search . '%';
+}
+if ($courseId !== false && $courseId > 0) {
+    $where[] = 'r.CourseID = :course';
+    $params['course'] = $courseId;
+}
+
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$fromSql = ' FROM Resource r
+             INNER JOIN Course c ON r.CourseID = c.CourseID';
+
+// count the rows first, with the same FROM and WHERE
+$count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+$count->execute($params);
+$totalRecords = (int) $count->fetchColumn();
+$totalPages = max(1, (int) ceil($totalRecords / $perPage));
+
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+
+$sql = 'SELECT r.ResourceID, r.Title, r.Type, c.CourseName, r.ThumbnailFile'
+     . $fromSql . $whereSql
+     . ' ORDER BY r.ResourceID DESC'
+     . ' LIMIT :limit OFFSET :offset';
+$stmt = $pdo->prepare($sql);
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value);
+}
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$resources = $stmt->fetchAll();
+
+$courses = $pdo->query('SELECT CourseID, CourseName FROM Course ORDER BY CourseName')->fetchAll();
+
+$pageTitle = 'Home';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Home - PathFinder</title>
+	<title><?= htmlspecialchars($pageTitle) ?> - PathFinder</title>
 	<link rel="stylesheet" type="text/css" href="wark.css">
 	<link rel="icon" href="Images&amp;Videos/logo.png" type="image/png" sizes="16x16">
 </head>
 <body>
 	<header>
 		<nav class="nav-bar">
-			<a href="#home"><img src="Images&amp;Videos/logo.png" alt="Path-Finder logo"></a>
+			<a href="index.php"><img src="Images&amp;Videos/logo.png" alt="Path-Finder logo"></a>
 			<div class="h1-div">
-				<a href="#home"><h1>Path-Finder</h1></a>
+				<a href="index.php"><h1>Path-Finder</h1></a>
 			</div>
 			<ul class="navigation-list">
-				<li><a href="#home">Home</a></li>
-				<li><a href="#about">About</a></li>
-				<li><a href="#courses">Courses</a></li>
-				<li><a href="#media">Watch &amp; Listen</a></li>
-				<li><a href="#materials">Materials</a></li>
+				<li><a href="index.php#home">Home</a></li>
+				<li><a href="index.php#about">About</a></li>
+				<li><a href="index.php#media">Watch &amp; Listen</a></li>
+				<li><a href="index.php#materials">Materials</a></li>
+				<li><a href="add.php">Add resource</a></li>
 			</ul>
 			<div class="identification">
 				<button class="logging">Log in</button>
 				<button class="Signing">Sign up</button>
 			</div>
 		</nav>
-		<section class="hero" id="home">
-			<div class="hero-text">
-				<h2>Find your next step in learning.</h2>
-				<p>Notes, video lessons and past papers, put in the right order. Free for every student.</p>
-				<a class="start" href="#courses">Start learning</a>
-			</div>
-			<div class="hero-logo">
-				<img src="Images&amp;Videos/logo.png" alt="Path-Finder logo">
-			</div>
-		</section>
 	</header>
+
+	<section class="hero" id="home">
+		<div class="hero-text">
+			<h2>Find your next step in learning.</h2>
+			<p>Notes, video lessons and past papers, put in the right order. Free for every student.</p>
+			<a class="start" href="#materials">Start learning</a>
+		</div>
+		<div class="hero-logo">
+			<img src="Images&amp;Videos/logo.png" alt="Path-Finder logo">
+		</div>
+	</section>
 
 	<section class="about" id="about">
 		<h2 class="section-title">Why Path-Finder?</h2>
 		<p class="section-text">Most students have plenty of material. What they lack is a clear next step. Path-Finder groups notes, videos and practice papers into short paths, so you always know what to open next.</p>
-	</section>
-
-	<section class="courses" id="courses">
-		<h2 class="section-title">Popular courses</h2>
-		<div class="course-list">
-			<?php foreach ($featuredCourses as $course): ?>
-			<article class="course">
-				<img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
-				<h3><?= htmlspecialchars($course["title"]) ?></h3>
-				<p><?= htmlspecialchars($course["description"]) ?></p>
-				<div class="meta">
-					<span><?= htmlspecialchars($course["category"]["Level"]) ?></span>
-					<span><?= formatDuration($course["category"]["Length"]) ?></span>
-				</div>
-				<a href="#courses">View course</a>
-			</article>
-			<?php endforeach; ?>
-		</div>
-	</section>
-
-	<section class="courses" id="beginner">
-		<h2 class="section-title">Beginner courses</h2>
-		<p class="section-text">New to the subject? These courses need no background knowledge.</p>
-		<div class="course-list">
-			<?php foreach ($beginnerCourses as $course): ?>
-			<article class="course">
-				<img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
-				<h3><?= htmlspecialchars($course["title"]) ?></h3>
-				<p><?= htmlspecialchars($course["description"]) ?></p>
-				<div class="meta">
-					<span><?= htmlspecialchars($course["category"]["Level"]) ?></span>
-					<span><?= formatDuration($course["category"]["Length"]) ?></span>
-				</div>
-				<a href="#beginner">View course</a>
-			</article>
-			<?php endforeach; ?>
-		</div>
-	</section>
-
-	<section class="glance" id="glance">
-		<h2 class="section-title">Courses at a glance</h2>
-		<ul class="glance-list">
-			<?php foreach ($courseSummaries as $summary): ?>
-			<li><?= htmlspecialchars($summary) ?></li>
-			<?php endforeach; ?>
-		</ul>
-		<p class="total">Total study time: <?= $totalWeeks ?> weeks</p>
 	</section>
 
 	<section class="media" id="media">
@@ -149,14 +115,68 @@
 		</div>
 	</section>
 
-	<section class="materials" id="materials">
+	<section class="courses" id="materials">
 		<h2 class="section-title">Materials you can download</h2>
-		<ul class="file-list">
-			<li><div><h3>Mathematics</h3><p>PDF, 24 pages</p></div><a class="start" href="#materials">Download</a></li>
-			<li><div><h3>Full-Stack Development demonstration video</h3><p>Video, 34 minutes</p></div><a class="start" href="#materials">Watch</a></li>
-			<li><div><h3>Object-Oriented Programming</h3><p>PDF, 14 pages</p></div><a class="start" href="#materials">Download</a></li>
-			<li><div><h3>Java-Structural Programming</h3><p>PDF, 32 pages</p></div><a class="start" href="#materials">Download</a></li>
-		</ul>
+
+		<form class="search-form" method="get" action="index.php#materials">
+			<input type="search" name="q" placeholder="Search resources"
+				value="<?= htmlspecialchars($search) ?>">
+			<select name="course">
+				<option value="">All courses</option>
+				<?php foreach ($courses as $c): ?>
+				<option value="<?= (int) $c['CourseID'] ?>"
+					<?= (int) $c['CourseID'] === $courseId ? 'selected' : '' ?>>
+					<?= htmlspecialchars($c['CourseName']) ?>
+				</option>
+				<?php endforeach; ?>
+			</select>
+			<button type="submit" class="start">Search</button>
+			<a href="index.php#materials">Reset</a>
+		</form>
+
+		<?php if (!$resources): ?>
+		<p class="section-text">No records found.</p>
+		<?php endif; ?>
+
+		<div class="course-list">
+			<?php foreach ($resources as $row): ?>
+			<article class="course">
+				<?php if (!empty($row['ThumbnailFile'])): ?>
+				<img src="uploads/<?= rawurlencode($row['ThumbnailFile']) ?>"
+					alt="<?= htmlspecialchars($row['Title']) ?>">
+				<?php else: ?>
+				<img src="Images&amp;Videos/logo.png" alt="">
+				<?php endif; ?>
+				<h3><?= htmlspecialchars($row['Title']) ?></h3>
+				<div class="meta">
+					<span><?= htmlspecialchars($row['Type']) ?></span>
+					<span><?= htmlspecialchars($row['CourseName']) ?></span>
+				</div>
+				<div class="actions">
+					<a href="edit.php?id=<?= (int) $row['ResourceID'] ?>">Edit</a>
+					<a href="delete.php?id=<?= (int) $row['ResourceID'] ?>">Delete</a>
+				</div>
+			</article>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="pagination">
+			<?php
+			// keep the search and filter in every page link
+			for ($i = 1; $i <= $totalPages; $i++) {
+				$linkParams = ['page' => $i];
+				if ($search !== '') {
+					$linkParams['q'] = $search;
+				}
+				if ($courseId !== false && $courseId > 0) {
+					$linkParams['course'] = $courseId;
+				}
+				$url = 'index.php?' . http_build_query($linkParams) . '#materials';
+				echo '<a href="' . htmlspecialchars($url) . '"'
+					. ($i === $page ? ' class="current"' : '') . '>' . $i . '</a> ';
+			}
+			?>
+		</div>
 	</section>
 
 	<section class="stats">
@@ -166,12 +186,12 @@
 		<div><strong>Free</strong><p>For every student</p></div>
 	</section>
 
-	<footer>
+<footer>
 		<p>© 2026 Path-Finder. Free for every student.</p>
 		<ul class="footer-links">
-			<li><a href="#about">About</a></li>
-			<li><a href="#courses">Courses</a></li>
-			<li><a href="#materials">Materials</a></li>
+			<li><a href="index.php#about">About</a></li>
+			<li><a href="index.php#materials">Materials</a></li>
+			<li><a href="add.php">Add resource</a></li>
 		</ul>
 	</footer>
 </body>
